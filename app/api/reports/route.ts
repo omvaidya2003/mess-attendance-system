@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     }
 
     let attendedDays = 0
-    for (const [, meals] of dayMap) {
+    for (const meals of Array.from(dayMap.values())) {
       // Business rule: if at least 1 meal eaten → day attended
       if (meals.morning || meals.evening) {
         attendedDays++

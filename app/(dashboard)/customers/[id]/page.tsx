@@ -113,7 +113,7 @@ export default function CustomerDetailPage() {
   }
 
   let attendedDays = 0
-  for (const [, meals] of attMap) { if (meals.morning || meals.evening) attendedDays++ }
+  for (const meals of Array.from(attMap.values())) { if (meals.morning || meals.evening) attendedDays++ }
   const totalDays = days.length
   const absentDays = totalDays - attendedDays
   const monthlyFee = getMonthlyFee(customer.mealPlan)
