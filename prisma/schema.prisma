@@ -1,0 +1,111 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────────
+// Admin user (only one admin for now)
+// ──────────────────────────────────────────────
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // bcrypt hash
+  name      String   @default("Admin")
+  createdAt DateTime @default(now())
+}
+
+// ──────────────────────────────────────────────
+// Meal plan enum
+// ──────────────────────────────────────────────
+enum MealPlan {
+  FULL   // Morning + Evening — ₹3,000/month
+  HALF   // One meal/day     — ₹1,800/month
+}
+
+// ──────────────────────────────────────────────
+// Meal type (which of the 2 daily slots)
+// ──────────────────────────────────────────────
+enum MealType {
+  MORNING
+  EVENING
+}
+
+// ──────────────────────────────────────────────
+// Customers
+// ──────────────────────────────────────────────
+model Customer {
+  id         String   @id @default(cuid())
+  name       String
+  phone      String   @unique
+  email        String?
+  address      String?
+  flatNo       String?
+  startDate    DateTime @default(now()) @db.Date
+  mealPlan     MealPlan @default(FULL)
+  // For HALF plan — which meal they take
+  halfMealType MealType?
+  isActive   Boolean  @default(true)
+  joinedAt   DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  attendances Attendance[]
+  payments    Payment[]
+}
+
+// ──────────────────────────────────────────────
+// Attendance
+// Each record = one meal slot for one customer
+// Business Rule:
+//   FULL plan: if either MORNING or EVENING marked 
+//              present → day = attended
+//   HALF plan: only their subscribed meal tracked
+// ──────────────────────────────────────────────
+model Attendance {
+  id          String   @id @default(cuid())
+  customerId  String
+  date        DateTime @db.Date  // date only, no time
+  mealType    MealType
+  isPresent   Boolean  @default(false)
+  markedAt    DateTime @default(now())
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, date, mealType])  // one record per customer per meal per day
+  @@index([customerId, date])
+  @@index([date])
+}
+
+// ──────────────────────────────────────────────
+// Payments
+// Multiple records per customer per month allowed
+// ──────────────────────────────────────────────
+model Payment {
+  id          String      @id @default(cuid())
+  customerId  String
+  month       String      // Format: "YYYY-MM" e.g. "2026-04"
+  amount      Float
+  paymentMode PaymentMode @default(CASH)
+  note        String?
+  paidAt      DateTime    @default(now())
+  createdAt   DateTime    @default(now())
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, month])
+  @@index([month])
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  BANK_TRANSFER
+  OTHER
+}

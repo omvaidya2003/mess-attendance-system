@@ -1,0 +1,9 @@
+import { withAuth } from 'next-auth/middleware'
+
+export default withAuth({
+  pages: { signIn: '/login' },
+})
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/customers/:path*', '/attendance/:path*', '/payments/:path*', '/reports/:path*'],
+}
