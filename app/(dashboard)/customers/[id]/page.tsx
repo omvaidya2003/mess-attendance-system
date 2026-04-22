@@ -142,7 +142,7 @@ export default function CustomerDetailPage() {
       </header>
 
       <div className="page-content">
-        <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: 20, alignItems: 'start' }}>
+        <div className="customer-detail-grid" style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: 20, alignItems: 'start' }}>
           {/* Left — Info + Stats */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="card">

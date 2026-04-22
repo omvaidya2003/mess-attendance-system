@@ -651,18 +651,22 @@ tbody tr:last-child td { border-bottom: none; }
   position: sticky;
   top: 0;
   z-index: 150;
+  box-shadow: var(--shadow-sm);
 }
 .mobile-toggle-btn {
   background: none;
-  border: none;
+  border: 1px solid var(--border);
   color: var(--text-primary);
-  font-size: 24px;
+  font-size: 20px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
 }
 .sidebar-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.6);
-  z-index: 90;
+  z-index: 99;
   backdrop-filter: blur(2px);
   animation: fadeIn 0.2s ease;
 }
@@ -670,39 +674,121 @@ tbody tr:last-child td { border-bottom: none; }
 /* ── Responsive ─────────────────────────────────── */
 @media (max-width: 768px) {
   .mobile-header { display: flex; }
+
   .header {
     height: auto;
-    padding: 16px;
+    padding: 14px 16px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
     position: static;
   }
-  .header-right { width: 100%; flex-wrap: wrap; }
-  
+  .header-right {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Sidebar slides in from left */
   .sidebar {
     transform: translateX(-100%);
     box-shadow: var(--shadow-lg);
+    z-index: 100;
+    width: 260px;
   }
   .sidebar.open { transform: translateX(0); }
   .main-content { margin-left: 0; }
-  
+
+  /* Nav items — bigger touch targets */
+  .nav-item {
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+  .nav-icon { font-size: 20px; }
+
+  /* Forms */
   .form-row, .form-row-3 { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-  .attendance-row { grid-template-columns: 1fr; }
+
+  /* Stats grid — 2 cols on mobile */
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Attendance rows stack vertically */
+  .attendance-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px 16px;
+  }
   .attendance-row.header { display: none; }
-  .attendance-row > div:first-child { margin-bottom: 8px; }
-  
+  .attendance-meal-cell { justify-content: space-between; }
+  .meal-toggle-btn {
+    flex: 1;
+    padding: 10px 8px;
+    min-width: 0;
+  }
+
+  /* Tables scroll horizontally */
   .table-wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     width: 100%;
-    margin: 0;
+    border-radius: var(--radius);
   }
-  
-  .page-content { padding: 16px; }
-  
-  /* Stack card contents on mobile */
-  .card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+
+  /* Page content padding */
+  .page-content { padding: 14px; }
+
+  /* Cards */
+  .card { padding: 16px; }
+  .card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .card-header > *:last-child { align-self: flex-end; }
+
+  /* Date nav wraps */
   .date-nav { flex-wrap: wrap; }
+  .date-display { min-width: 130px; font-size: 13px; }
+
+  /* Modal full width on mobile */
+  .modal {
+    width: 95%;
+    padding: 20px;
+    max-height: 85vh;
+    border-radius: var(--radius-lg);
+  }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; justify-content: center; }
+
+  /* Toast at bottom on mobile */
+  .toast-container {
+    bottom: 16px;
+    right: 12px;
+    left: 12px;
+  }
+  .toast { min-width: 0; width: 100%; }
+
+  /* Page header */
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .page-heading { font-size: 20px; }
+
+  /* Filter bar stacks */
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .search-input-wrap { min-width: 0; width: 100%; }
+
+  /* Customer detail grid — stack on mobile */
+  .customer-detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Dashboard bottom 2-col grid — stack on mobile */
+  .dashboard-bottom-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-value { font-size: 22px; }
+  .stat-icon { font-size: 22px; margin-bottom: 8px; }
+  .btn { padding: 9px 14px; font-size: 13px; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; }
+  .header-title { font-size: 16px; }
+}
+
