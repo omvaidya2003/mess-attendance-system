@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { format } from 'date-fns'
+import { sendAttendanceNotification } from '@/lib/whatsapp'
 
 // GET /api/attendance?date=YYYY-MM-DD
 // Returns all active customers with their attendance for the given date
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ date: dateStr, customers: result })
 }
 
-// POST /api/attendance — bulk upsert attendance for a date
+// POST /api/attendance — bulk upsert attendance for a date + send WhatsApp notifications
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -65,7 +66,17 @@ export async function POST(req: NextRequest) {
     const date = new Date(dateStr)
     date.setUTCHours(0, 0, 0, 0)
 
-    // Upsert each record
+    // Collect unique customer IDs from records
+    const customerIds = Array.from(new Set(records.map((r: { customerId: string }) => r.customerId as string)))
+
+    // Fetch customers (name + phone) in one query for notifications
+    const customers = await prisma.customer.findMany({
+      where: { id: { in: customerIds } },
+      select: { id: true, name: true, phone: true },
+    })
+    const customerMap = new Map(customers.map((c) => [c.id, c]))
+
+    // Upsert each attendance record
     const ops = records.map((r: { customerId: string; mealType: string; isPresent: boolean }) =>
       prisma.attendance.upsert({
         where: {
@@ -86,6 +97,22 @@ export async function POST(req: NextRequest) {
     )
 
     const results = await prisma.$transaction(ops)
+
+    // Send WhatsApp notifications for each record (non-blocking — fire and forget)
+    for (const r of records as { customerId: string; mealType: string; isPresent: boolean }[]) {
+      const customer = customerMap.get(r.customerId)
+      if (!customer) continue
+
+      // Run in background — don't await so the API response is fast
+      sendAttendanceNotification({
+        toPhone: customer.phone,
+        customerName: customer.name,
+        mealType: r.mealType as 'MORNING' | 'EVENING',
+        isPresent: r.isPresent,
+        date: dateStr,
+      }).catch((err) => console.error('[WhatsApp] background send error:', err))
+    }
+
     return NextResponse.json({ saved: results.length })
   } catch (error) {
     console.error(error)
